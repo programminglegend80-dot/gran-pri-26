@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Гран-при 26</title>
+<style>html,body{margin:0;height:100%;background:#07090b;overflow:hidden;color:#f2f4f5;font:600 18px system-ui,sans-serif}#c{width:100vw;height:100vh;display:block;outline:0}#l{position:fixed;inset:0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:#07090b;text-align:center;padding:20px}#l b{font-size:34px}#b{width:min(420px,70vw);height:6px;background:#22282d;border-radius:3px}#f{height:100%;width:0;background:#e8262a;border-radius:3px}</style></head>
+<body><canvas id="c" tabindex="-1"></canvas><div id="l"><b>Гран-при 26</b><div id="b"><div id="f"></div></div><span id="t">Загрузка</span></div>
+<script src="Build/Web.loader.js"></script><script>
+var c=document.getElementById('c'),l=document.getElementById('l'),f=document.getElementById('f'),t=document.getElementById('t');
+var ready=false;['mousemove','mousedown','mouseup','mouseenter','mouseleave','wheel','touchstart','touchmove','touchend','touchcancel','keydown','keyup','keypress'].forEach(function(n){window.addEventListener(n,function(e){if(!ready)e.stopImmediatePropagation()},true)});
+c.addEventListener('contextmenu',function(e){e.preventDefault()});c.addEventListener('pointerdown',function(){c.focus()});
+// хостинг отдаёт .gz как есть, поэтому распаковываем в браузере
+var got={},sizes={'Build/data0.bin':20971520,'Build/data1.bin':20971520,'Build/data2.bin':20971520,'Build/data3.bin':15480528,'Build/Web.framework.js.gz':79300,'Build/Web.wasm.gz':9490119};
+function show(k){var a=0,b=0;for(var n in sizes){a+=Math.min(got[n]||0,sizes[n]);b+=sizes[n]}var p=Math.min(1,a/b)*k;f.style.width=p*100+'%';t.textContent='Загрузка '+Math.round(p*100)+' %'}
+async function get(n){for(var k=0;;k++)try{var r=await fetch(n);if(!r.ok)throw new Error(n+' '+r.status);got[n]=0;var ch=[],rd=r.body.getReader();for(;;){var q=await rd.read();if(q.done)break;ch.push(q.value);got[n]+=q.value.length;show(.9)}return new Blob(ch)}catch(e){if(k>=2)throw e}}
+async function part(ns,type){var bl=new Blob(await Promise.all(ns.map(get))),h=new Uint8Array(await bl.slice(0,2).arrayBuffer());if(h[0]===31&&h[1]===139)bl=await new Response(bl.stream().pipeThrough(new DecompressionStream('gzip'))).blob();return URL.createObjectURL(new Blob([bl],{type:type}))}
+(async function(){var u=await Promise.all([part(['Build/data0.bin','Build/data1.bin','Build/data2.bin','Build/data3.bin'],'application/octet-stream'),part(['Build/Web.framework.js.gz'],'text/javascript'),part(['Build/Web.wasm.gz'],'application/wasm')]);
+await createUnityInstance(c,{dataUrl:u[0],frameworkUrl:u[1],codeUrl:u[2],streamingAssetsUrl:new URL('StreamingAssets',location.href).href,companyName:'GP26',productName:'Grand Prix 26',productVersion:'1.0',cacheControl:function(){return 'no-store'},autoSyncPersistentDataPath:true,devicePixelRatio:1,webglContextAttributes:{powerPreference:"high-performance"}},function(p){p=.9+p*.1;f.style.width=p*100+'%';t.textContent='Загрузка '+Math.round(p*100)+' %'});
+ready=true;l.remove();c.focus()})().catch(function(e){t.textContent='Игра не запустилась: '+e});
+</script></body></html>
